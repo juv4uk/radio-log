@@ -39,7 +39,7 @@
 <p align="center">
   <a href="https://github.com/juv4uk/radio-log/releases"><img src="https://img.shields.io/github/v/release/juv4uk/radio-log?color=7c3aed&label=release" alt="Latest release"></a>
   <a href="https://github.com/juv4uk/radio-log/actions"><img src="https://github.com/juv4uk/radio-log/actions/workflows/publish-release.yml/badge.svg" alt="Build status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f59e0b" alt="MIT License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-%D0%92%D0%9E%D0%9B%D0%AC%D0%9D%D0%86%D0%A1%D0%A2%D0%AC-blue" alt="Ліцензія ВОЛЬНІСТЬ"></a>
 </p>
 
 ## Quick try · Швидко спробувати · Schnell ausprobieren
@@ -245,3 +245,10 @@ Built with [Tauri 2](https://v2.tauri.app/), [SvelteKit](https://svelte.dev/docs
 ## License · Ліцензія · Lizenz
 
 [ВОЛЬНІСТЬ](LICENSE)
+
+
+## Ліцензія та походження
+
+Оригінальна робота цього проєкту поширюється під ВОЛЬНІСТЮ: її короткий текст виражає вільне користування, вивчення, зміну й творення нового, взаємність волі та повагу до свободи наступників. Сторонні бібліотеки, дані, іконки, шрифти та інші запозичення зберігають власні ліцензії й notices; ВОЛЬНІСТЬ не перелiцензовує їх.
+
+Переваги й повні правила застосування, зокрема межі авторського та стороннього вмісту: [VOLNOST-POLICY.md](https://github.com/juv4uk/pravda/blob/master/VOLNOST-POLICY.md). Не приписувати п'яти реченням умови, яких вони окремо не визначають.
