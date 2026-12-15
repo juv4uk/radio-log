@@ -8,9 +8,9 @@
 
 **Переваги ВОЛЬНОСТІ:** свобода користування, вивчення, зміни й творення нового; взаємність волі; симетрія автора й користувача; відмова від влади над наступником; орієнтир на більші можливості й меншу залежність; коротке людське формулювання. Це пояснення задуму, а не нові юридичні умови чи гарантії.
 
-**Не домислювати:** ВОЛЬНІСТЬ не можна називати MIT/GPL/Apache, copyleft, public domain, OSI-approved чи стандартним SPDX ID; `LicenseRef-Volnist` — користувацький LicenseRef. Не вигадувати патентні права, гарантії, відповідальність, termination, sublicensing, source disclosure, share-alike або галузеві заборони. VEPL/HFL та інші нератифіковані чернетки не є чинною нормою.
+**Не домислювати:** ВОЛЬНІСТЬ не можна називати MIT/GPL/Apache, copyleft, public domain, OSI-approved чи стандартним SPDX ID; `LicenseRef-VOLNOSTI` — користувацький LicenseRef. Не вигадувати патентні права, гарантії, відповідальність, termination, sublicensing, source disclosure, share-alike або галузеві заборони. VEPL/HFL та інші нератифіковані чернетки не є чинною нормою.
 
-Не змінюй LICENSE/VOLNOST.md без прямого рішення власника. Перевіряй точний origin/commit, автора, права, notices і scope; невідоме = `BLOCKED / ASK-OWNER`. Чужі LICENSE/NOTICE не видаляти, Git history не переписувати.
+Не змінюй LICENSE/VOLNOSTI.md без прямого рішення власника. Перевіряй точний origin/commit, автора, права, notices і scope; невідоме = `BLOCKED / ASK-OWNER`. Чужі LICENSE/NOTICE не видаляти, Git history не переписувати.
 
 <!-- SENS-DOMAIN-LADDER-2026-10-08:BEGIN -->
 ## Чинна доменна доктрина SENS — для всіх агентів (2026-10-08)
