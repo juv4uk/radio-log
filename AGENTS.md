@@ -1,16 +1,16 @@
-# ЛІЦЕНЗІЯ ТА ПОХОДЖЕННЯ — ОБОВ'ЯЗКОВО ДЛЯ АГЕНТІВ
+# ПРАВА ТА ВОЛЬНОСТІ — ОБОВ'ЯЗКОВО ДЛЯ АГЕНТІВ
 
-Наш підтверджений оригінальний авторський внесок — під ВОЛЬНІСТЮ; чужі твори, upstream-код, форки, vendor, субмодулі, бібліотеки, дані, книги, моделі, ваги та медіа залишаються під власними ліцензіями й notices. Кореневий LICENSE не перелицензовує автоматично всі файли.
+Наш підтверджений оригінальний авторський внесок — під ВОЛЬНОСТЯМИ; чужі твори, upstream-код, форки, vendor, субмодулі, бібліотеки, дані, книги, моделі, ваги та медіа залишаються під власними ліцензіями й notices. Кореневий LICENSE не перелицензовує автоматично всі файли.
 
-**Єдина міжрепозиторна політика та повні правила застосування:** [VOLNOST-AND-AUTHORSHIP.md](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOST-AND-AUTHORSHIP.md).
+**Єдина міжрепозиторна політика та повні правила застосування:** [VOLNOSTI-AND-AUTHORSHIP.md](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOSTI-AND-AUTHORSHIP.md).
 
-Обов'язково читай [VOLNOST-AND-AUTHORSHIP.md](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOST-AND-AUTHORSHIP.md) та [реєстр provenance](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/REPOSITORIES-LICENSE-AUDIT.md).
+Обов'язково читай [VOLNOSTI-AND-AUTHORSHIP.md](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOSTI-AND-AUTHORSHIP.md) та [реєстр provenance](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/REPOSITORIES-LICENSE-AUDIT.md).
 
-**Переваги ВОЛЬНОСТІ:** свобода користування, вивчення, зміни й творення нового; взаємність волі; симетрія автора й користувача; відмова від влади над наступником; орієнтир на більші можливості й меншу залежність; коротке людське формулювання. Це пояснення задуму, а не нові юридичні умови чи гарантії.
+**Переваги ВОЛЬНОСТЕЙ:** свобода користування, вивчення, зміни й творення нового; взаємність волі; симетрія автора й користувача; відмова від влади над наступником; орієнтир на більші можливості й меншу залежність; коротке людське формулювання. Це пояснення задуму, а не нові юридичні умови чи гарантії.
 
-**Не домислювати:** ВОЛЬНІСТЬ не можна називати MIT/GPL/Apache, copyleft, public domain, OSI-approved чи стандартним SPDX ID; `LicenseRef-Volnist` — користувацький LicenseRef. Не вигадувати патентні права, гарантії, відповідальність, termination, sublicensing, source disclosure, share-alike або галузеві заборони. VEPL/HFL та інші нератифіковані чернетки не є чинною нормою.
+**Не домислювати:** ВОЛЬНОСТІ не можна називати MIT/GPL/Apache, copyleft, public domain, OSI-approved чи стандартним SPDX ID; `LicenseRef-VOLNOSTI` — користувацький LicenseRef. Не вигадувати патентні права, гарантії, відповідальність, termination, sublicensing, source disclosure, share-alike або галузеві заборони. VEPL/HFL та інші нератифіковані чернетки не є чинною нормою.
 
-Не змінюй LICENSE/VOLNOST.md без прямого рішення власника. Перевіряй точний origin/commit, автора, права, notices і scope; невідоме = `BLOCKED / ASK-OWNER`. Чужі LICENSE/NOTICE не видаляти, Git history не переписувати.
+Не змінюй LICENSE без прямого рішення власника. Перевіряй точний origin/commit, автора, права, notices і scope; невідоме = `BLOCKED / ASK-OWNER`. Чужі LICENSE/NOTICE не видаляти, Git history не переписувати.
 
 <!-- SENS-DOMAIN-LADDER-2026-10-08:BEGIN -->
 ## Чинна доменна доктрина SENS — для всіх агентів (2026-10-08)
@@ -147,4 +147,4 @@ typedef uintptr_t Value;
 
 ## Публічне джерело ліцензійної політики
 
-Повні нормативні правила, переваги та правові межі «ВОЛЬНОСТІ»: [VOLNOST-AND-AUTHORSHIP.md](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOST-AND-AUTHORSHIP.md). Наші підтверджено оригінальні матеріали — під ВОЛЬНІСТЮ; сторонні матеріали зберігають власні ліцензії, copyright, attribution та NOTICE. Невідоме походження — BLOCK / ASK-OWNER.
+Повні нормативні правила, переваги та правові межі «ВОЛЬНОСТЕЙ»: [VOLNOSTI-AND-AUTHORSHIP.md](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOSTI-AND-AUTHORSHIP.md). Наші підтверджено оригінальні матеріали — під ВОЛЬНОСТЯМИ; сторонні матеріали зберігають власні ліцензії, copyright, attribution та NOTICE. Невідоме походження — BLOCK / ASK-OWNER.
