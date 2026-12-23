@@ -263,4 +263,4 @@ Built with [Tauri 2](https://v2.tauri.app/), [SvelteKit](https://svelte.dev/docs
 
 
 
-Повна політика для агентів: [ВОЛЬНОСТІ та авторство](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOSTI-AND-AUTHORSHIP.md).
+Повна політика для агентів: [ВОЛЬНОСТІ та авторство](https://github.com/juv4uk/pravda/blob/master/docs/LICENSING-POLICY.md).
