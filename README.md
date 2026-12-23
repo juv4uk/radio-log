@@ -272,3 +272,5 @@ Built with [Tauri 2](https://v2.tauri.app/), [SvelteKit](https://svelte.dev/docs
 
 
 Повна політика для агентів: [ВОЛЬНОСТІ та авторство](https://github.com/juv4uk/pravda/blob/master/docs/LICENSING-POLICY.md).
+
+Історичні машинні записи авторства та співавторства в Git зафіксовані в [реєстрі корекцій атрибуції](https://github.com/juv4uk/pravda/blob/master/docs/AUTHORSHIP-CORRECTIONS-2026-12-23.md); ці записи не визнаються людським авторством.
