@@ -255,6 +255,8 @@ Built with [Tauri 2](https://v2.tauri.app/), [SvelteKit](https://svelte.dev/docs
 
 ## Ліцензія та походження
 
+Чужі твори, їхні автори й умови: [NOTICE-third-party.md](NOTICE-third-party.md).
+
 **Авторство.** Signal & Radio Log є виключно роботою його автора ([About the author](#about-the-author)). Автор не дозволяє применшувати його внесок у розвиток наук і технологій або приписувати його роботу машині чи іншій людині.
 
 **Authorship.** Signal & Radio Log is solely the work of its author ([About the author](#about-the-author)). The author does not permit belittling this contribution to science and technology, or attributing the work to a machine or to another person.
