@@ -2,7 +2,7 @@
 name = "my-ide"
 version = "0.6.4"
 description = "Offline amateur radio logbook / Офлайн-журнал радіоаматора / Offline-Amateurfunk-Logbuch"
-authors = ["you"]
+authors = ["juv4uk"]
 edition = "2021"
 license-file = "../LICENSE"
 
