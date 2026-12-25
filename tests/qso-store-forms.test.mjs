@@ -107,3 +107,18 @@ test('saveProfile() читається назад через loadProfile()', () 
     assert.equal(repo.loadProfile().callsign, 'UR7CCC');
   });
 });
+
+test('відкинуте не тієї форми не зникає після save(): лежить під ключем :corrupt', () => {
+  for (const raw of ['{"unexpected":true}', '[5,"x"]']) {
+    withStorage({ [QSO_KEY]: raw }, (storage) => {
+      const repo = new QsoRepository();
+      repo.save({ ...emptyQso(profile), id: 'new', qsoDate: '20260306', timeOn: '0800' });
+      assert.equal(storage.dump(`${QSO_KEY}:corrupt`), raw, `форма ${raw}`);
+      assert.deepEqual(repo.list().map((row) => row.id), ['new']);
+    });
+  }
+  withStorage({ [PROFILE_KEY]: '[1]' }, (storage) => {
+    new QsoRepository().loadProfile();
+    assert.equal(storage.dump(`${PROFILE_KEY}:corrupt`), '[1]');
+  });
+});

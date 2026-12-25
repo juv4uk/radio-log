@@ -62,9 +62,18 @@ export class QsoRepository {
       const parsed: unknown = JSON.parse(value);
       // Валідний JSON не тієї форми (об'єкт у ключі журналу або масив у ключі профілю)
       // теж падає в типовий стан: інакше list() валиться на records.sort.
-      if (shape === 'array' && !Array.isArray(parsed)) return fallback;
-      if (shape === 'object' && (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed))) return fallback;
-      return parsed as T;
+      const fits = shape === 'array'
+        ? Array.isArray(parsed)
+        : parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed);
+      if (fits) {
+        // Сміття серед записів журналу list() відсіє, а save() перепише без нього: спершу відкладаємо.
+        if (Array.isArray(parsed) && parsed.some((item) => item === null || typeof item !== 'object')) {
+          this.setAside(key, value);
+        }
+        return parsed as T;
+      }
+      this.setAside(key, value);
+      return fallback;
     } catch {
       // Corrupt local state should never prevent the operator from opening the logbook.
       // Але й не сміє зникнути: відкладаємо пошкоджений запис під іншим ключем,
