@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  crc32,
   decodeSensRadioFrame,
   encodeSensRadioFrame,
   SENS_RADIO_HEADER_BYTES
@@ -8,17 +9,7 @@ import {
 
 // Build a valid CRC around deliberately invalid payload padding. This keeps
 // the decoder's padding check reachable instead of letting CRC fail first.
-function crc32(bytes) {
-  let crc = 0xffffffff;
-  for (const byte of bytes) {
-    crc ^= byte;
-    for (let bit = 0; bit < 8; bit += 1) {
-      crc = (crc >>> 1) ^ ((crc & 1) === 1 ? 0xedb88320 : 0);
-    }
-  }
-  return (crc ^ 0xffffffff) >>> 0;
-}
-
+// crc32 — та сама функція з кадру (вона ж звірена зі спільними пробами).
 function writeU32Be(bytes, offset, value) {
   bytes[offset] = (value >>> 24) & 0xff;
   bytes[offset + 1] = (value >>> 16) & 0xff;
