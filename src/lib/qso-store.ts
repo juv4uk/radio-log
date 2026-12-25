@@ -11,7 +11,8 @@ export const DEFAULT_PROFILE: StationProfile = {
 /** The repository boundary lets a future SQLite adapter replace localStorage without changing screens. */
 export class QsoRepository {
   list(): Qso[] {
-    const records = this.readJson<Qso[]>(QSO_KEY, []);
+    const records = this.readJson<Qso[]>(QSO_KEY, [], 'array')
+      .filter((record): record is Qso => record !== null && typeof record === 'object');
     return records.sort((a, b) => `${b.qsoDate}${b.timeOn}`.localeCompare(`${a.qsoDate}${a.timeOn}`));
   }
 
@@ -35,7 +36,7 @@ export class QsoRepository {
   }
 
   loadProfile(): StationProfile {
-    const stored = this.readJson<Partial<StationProfile>>(PROFILE_KEY, {});
+    const stored = this.readJson<Partial<StationProfile>>(PROFILE_KEY, {}, 'object');
 
     // EN: Migrate the old 100 W starter value to the project's QRPp-first 500 mW default.
     // UK: Замінюємо старі стартові 100 Вт на орієнтовані на QRPp 500 мВт.
@@ -49,7 +50,7 @@ export class QsoRepository {
     localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
   }
 
-  private readJson<T>(key: string, fallback: T): T {
+  private readJson<T>(key: string, fallback: T, shape: 'array' | 'object'): T {
     let value: string | null = null;
     try {
       value = localStorage.getItem(key);
@@ -58,7 +59,12 @@ export class QsoRepository {
     }
     if (!value) return fallback;
     try {
-      return JSON.parse(value) as T;
+      const parsed: unknown = JSON.parse(value);
+      // Валідний JSON не тієї форми (об'єкт у ключі журналу або масив у ключі профілю)
+      // теж падає в типовий стан: інакше list() валиться на records.sort.
+      if (shape === 'array' && !Array.isArray(parsed)) return fallback;
+      if (shape === 'object' && (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed))) return fallback;
+      return parsed as T;
     } catch {
       // Corrupt local state should never prevent the operator from opening the logbook.
       // Але й не сміє зникнути: відкладаємо пошкоджений запис під іншим ключем,
