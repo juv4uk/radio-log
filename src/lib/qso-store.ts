@@ -50,12 +50,31 @@ export class QsoRepository {
   }
 
   private readJson<T>(key: string, fallback: T): T {
+    let value: string | null = null;
     try {
-      const value = localStorage.getItem(key);
-      return value ? (JSON.parse(value) as T) : fallback;
+      value = localStorage.getItem(key);
+    } catch {
+      return fallback;
+    }
+    if (!value) return fallback;
+    try {
+      return JSON.parse(value) as T;
     } catch {
       // Corrupt local state should never prevent the operator from opening the logbook.
+      // Але й не сміє зникнути: відкладаємо пошкоджений запис під іншим ключем,
+      // щоб наступний save() не стер його разом із рештою журналу.
+      this.setAside(key, value);
       return fallback;
+    }
+  }
+
+  /** Відкласти пошкоджений запис, щоб його не затерло наступне збереження. */
+  private setAside(key: string, raw: string): void {
+    try {
+      const aside = `${key}:corrupt`;
+      if (localStorage.getItem(aside) === null) localStorage.setItem(aside, raw);
+    } catch {
+      // Нема місця або сховище недоступне — журнал усе одно має відкритися.
     }
   }
 }
