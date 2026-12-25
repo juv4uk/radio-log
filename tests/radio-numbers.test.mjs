@@ -43,3 +43,26 @@ test('звичайна довжина ADIF читається як раніше'
   assert.equal(rows.length, 1);
   assert.equal(rows[0].call, 'UR1AAA');
 });
+
+import { exportAdif } from '../.test-build/src/lib/adif.js';
+
+test('експорт ADIF не падає на старому записі без extraFields', () => {
+  const legacy = {
+    id: 'x', call: 'UR1AAA', qsoDate: '20260305', timeOn: '1015', band: '20M', mode: 'CW',
+    rstSent: '599', rstRcvd: '599', name: '', qth: '', gridSquare: '', comment: '',
+    stationCallsign: '', operator: '', myGridSquare: '', txPower: '5', createdAt: '', updatedAt: ''
+  };
+  const text = exportAdif([legacy]);
+  assert.match(text, /<CALL:6>UR1AAA/);
+  assert.match(text, /<EOR>/);
+});
+
+test('невідомі поля з extraFields і далі пишуться в ADIF', () => {
+  const row = {
+    id: 'y', call: 'UR1AAA', qsoDate: '20260305', timeOn: '1015', band: '20M', mode: 'CW',
+    rstSent: '599', rstRcvd: '599', name: '', qth: '', gridSquare: '', comment: '',
+    stationCallsign: '', operator: '', myGridSquare: '', txPower: '5', createdAt: '', updatedAt: '',
+    extraFields: { QSL_VIA: 'bureau' }
+  };
+  assert.match(exportAdif([row]), /<QSL_VIA:6>bureau/);
+});

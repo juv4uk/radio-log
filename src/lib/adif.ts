@@ -18,7 +18,8 @@ export function exportAdif(records: Qso[], appVersion = '0.0.0'): string {
   const body = records.map((record) => {
     const known = EXPORT_FIELDS.map(([name, property]) => [name, String(record[property] ?? '')] as const)
       .filter(([, value]) => value !== '').map(([name, value]) => field(name, value));
-    const extra = Object.entries(record.extraFields).filter(([name, value]) => value !== '' && !(name in FIELD_MAP))
+    // Старий запис може не мати extraFields (поле з'явилося пізніше) — експорт не має падати.
+    const extra = Object.entries(record.extraFields ?? {}).filter(([name, value]) => value !== '' && !(name in FIELD_MAP))
       .map(([name, value]) => field(name.toUpperCase(), value));
     return `${[...known, ...extra].join('')}<EOR>`;
   }).join('\n');
