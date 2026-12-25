@@ -33,11 +33,14 @@ export interface RadioRuleError {
  */
 export function qsoToRuleContext(qso: Qso): RadioRuleContext {
   const watts = Number.parseFloat(qso.txPower.replace(',', '.'));
+  // Від'ємна потужність — недійсне значення: інакше правило «не більше ніж X мВт»
+  // (QRPp/QRP) проходить на від'ємному числі. Недійсне — це 0 мВт, як і для порожнього.
+  const valid = Number.isFinite(watts) && watts >= 0;
   return {
     call: qso.call,
     band: qso.band,
     mode: qso.mode,
-    txPowerMw: Number.isFinite(watts) ? watts * 1000 : 0,
+    txPowerMw: valid ? watts * 1000 : 0,
     rstSent: qso.rstSent,
     rstReceived: qso.rstRcvd
   };

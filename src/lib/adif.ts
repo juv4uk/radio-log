@@ -40,8 +40,10 @@ export function parseAdif(input: string, profile: StationProfile): Qso[] {
     const name = rawName.toUpperCase();
     cursor = close + 1;
     if (name === 'EOH' || name === 'EOR') { tokens.push({ name, value: '' }); continue; }
+    // Довжина мусить бути лише з цифр: parseInt приймає «3abc» за 3, а «1e2» за 1.
+    if (rawLength === undefined || !/^[0-9]+$/.test(rawLength)) throw new Error(`Invalid length for ADIF field ${name}`);
     const length = Number.parseInt(rawLength, 10);
-    if (!Number.isFinite(length) || length < 0) throw new Error(`Invalid length for ADIF field ${name}`);
+    if (!Number.isSafeInteger(length) || length < 0) throw new Error(`Invalid length for ADIF field ${name}`);
     const value = Array.from(input.slice(cursor)).slice(0, length).join('');
     if (Array.from(value).length !== length) throw new Error(`Unexpected end of ADIF field ${name}`);
     cursor += value.length;
