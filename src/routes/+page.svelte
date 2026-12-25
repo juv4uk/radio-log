@@ -89,6 +89,18 @@
     window.setTimeout(() => { if (toast === message) toast = ''; }, 2600);
   }
 
+  /** Сховище браузера може бути переповнене або недоступне: не мовчати, а сказати операторові. */
+  function tryStorage(action: () => void): boolean {
+    try {
+      action();
+      return true;
+    } catch (error) {
+      console.error('Local storage write failed:', error);
+      flash(t('storageError'));
+      return false;
+    }
+  }
+
   function applyLanguage(language: Language, persist = true): void {
     profile.language = language;
     document.documentElement.lang = language;
@@ -145,7 +157,7 @@
     qso.qsoDate = utcQsoDate(capturedAt);
     qso.timeOn = utcQsoTime(capturedAt);
     if (request.grid) qso.gridSquare = request.grid;
-    repository.save(qso);
+    if (!tryStorage(() => repository.save(qso))) return;
     records = repository.list();
     flash(`${qso.call} ${t('saved')}`);
   }
@@ -168,7 +180,7 @@
   function submitQso(): void {
     draft.call = normalizeCallsign(draft.call);
     if (!draft.call) { flash(t('requiredCall')); return; }
-    repository.save(draft);
+    if (!tryStorage(() => repository.save(draft))) return;
     records = repository.list();
     draft = emptyQso(profile);
     editing = false;
@@ -193,7 +205,7 @@
 
   function removeQso(id: string): void {
     if (!window.confirm(t('confirmDelete'))) return;
-    repository.remove(id);
+    if (!tryStorage(() => repository.remove(id))) return;
     records = repository.list();
   }
 
@@ -201,7 +213,7 @@
     profile.callsign = normalizeCallsign(profile.callsign);
     profile.operator = normalizeCallsign(profile.operator);
     profile.gridSquare = profile.gridSquare.trim().toUpperCase();
-    repository.saveProfile(profile);
+    if (!tryStorage(() => repository.saveProfile(profile))) return;
     if (!editing) draft = emptyQso(profile);
     flash(t('profileSaved'));
   }
@@ -258,7 +270,7 @@
   }
 
   function scheduleNoteRender(): void {
-    localStorage.setItem(NOTES_KEY, fieldNotes);
+    tryStorage(() => localStorage.setItem(NOTES_KEY, fieldNotes));
     if (noteRenderTimer) window.clearTimeout(noteRenderTimer);
     noteRenderTimer = window.setTimeout(renderNotes, 220);
   }

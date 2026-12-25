@@ -45,6 +45,7 @@ test('звичайна довжина ADIF читається як раніше'
 });
 
 import { exportAdif } from '../.test-build/src/lib/adif.js';
+import { emptyQso } from '../.test-build/src/lib/qso.js';
 
 test('експорт ADIF не падає на старому записі без extraFields', () => {
   const legacy = {
@@ -65,4 +66,26 @@ test('невідомі поля з extraFields і далі пишуться в A
     extraFields: { QSL_VIA: 'bureau' }
   };
   assert.match(exportAdif([row]), /<QSL_VIA:6>bureau/);
+});
+
+import { QsoRepository } from '../.test-build/src/lib/qso-store.js';
+
+test('переповнене сховище: save() кидає помилку, яку ловить екран, а старий журнал не губиться', () => {
+  const stored = new Map();
+  const good = { getItem: (k) => (stored.has(k) ? stored.get(k) : null), setItem: (k, v) => { stored.set(k, String(v)); }, removeItem: (k) => { stored.delete(k); } };
+  const previous = globalThis.localStorage;
+  globalThis.localStorage = good;
+  try {
+    const repo = new QsoRepository();
+    repo.save({ ...emptyQso(profile), id: 'keep', qsoDate: '20260305', timeOn: '1015' });
+    globalThis.localStorage = {
+      getItem: good.getItem,
+      setItem: () => { throw new Error('QuotaExceededError'); },
+      removeItem: good.removeItem
+    };
+    assert.throws(() => repo.save({ ...emptyQso(profile), id: 'new' }), /QuotaExceededError/);
+    assert.deepEqual(repo.list().map((r) => r.id), ['keep']);
+  } finally {
+    globalThis.localStorage = previous;
+  }
 });
