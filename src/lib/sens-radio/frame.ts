@@ -48,7 +48,7 @@ function unpackBits(bytes: Uint8Array, bitLength: number): string {
   return out;
 }
 
-function crc32(bytes: Uint8Array): number {
+export function crc32(bytes: Uint8Array): number {
   let crc = 0xffffffff;
   for (const byte of bytes) {
     crc ^= byte;
