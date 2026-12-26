@@ -94,6 +94,29 @@ function txAuthorizationFor(profile, overrides = {}) {
   };
 }
 
+test('all shipped profiles remain TX-disabled and a candidate cannot opt itself into TX', () => {
+  const shippedProfiles = [
+    LAB_LOOPBACK_PROFILE,
+    UA_SRD_433_SIM_PROFILE,
+    UA_SRD_868_SIM_PROFILE,
+    UA_AMATEUR_OPEN_PROFILE
+  ];
+
+  for (const profile of shippedProfiles) {
+    assert.equal(profile.txEnabled, false, `shipped profile ${profile.id} must remain TX-disabled`);
+  }
+
+  const elevatedCandidate = {
+    ...UA_SRD_433_SIM_PROFILE,
+    txEnabled: true
+  };
+
+  assert.throws(
+    () => assertSensRadioProfilePolicy(elevatedCandidate, false, txAuthorizationFor(elevatedCandidate)),
+    /is not operator-validated/
+  );
+});
+
 test('different RF profile frequencies carry byte-identical SENS frames', () => {
   const evidence = [];
   const radio433 = new SensRadioLoopbackTransport(UA_SRD_433_SIM_PROFILE);
