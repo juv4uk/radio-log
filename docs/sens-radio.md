@@ -77,8 +77,8 @@ For a profile with TX enabled, `assertSensRadioProfilePolicy()` requires all of 
 - a validated frequency range and the selected center frequency;
 - allowed emission/modulation, selected and maximum bandwidth, conducted/EIRP/ERP caps, duty-cycle and channel-access conditions;
 - encryption/content and station-identification policies;
-- an operator-authorization reference and validity period;
-- the exact adapter, hardware and antenna assumptions, plus an explicit per-profile adapter opt-in.
+- an operator-authorization rule: if a personal authorization is required, its reference and validity period are tied to the selected operator record;
+- the exact adapter, hardware and antenna assumptions, plus an explicit per-profile adapter opt-in. A general-authorization profile may explicitly state that no personal operator document is required; the selected request must then carry no personal-document reference.
 
 The guard rejects missing, expired, mismatched or out-of-limit evidence. It checks consistency and fail-closed conditions; it does **not** decide whether a source is legally applicable or replace human/operator/regulator review. No hardware adapter or RF transmit path is enabled by this gate. Loopback remains no-RF.
 
@@ -123,8 +123,8 @@ The evidence contract keeps the two epistemic layers explicit:
 - перевірений діапазон і вибрану центральну частоту;
 - дозволені тип випромінювання й модуляцію, вибрану та граничну смугу, межі conducted/EIRP/ERP, робочий цикл і правило доступу до каналу;
 - політику шифрування/вмісту та ідентифікації станції;
-- посилання й строк чинності дозволу оператора;
-- точні ідентифікатори адаптера, апаратури й антени, а також окремий явний opt-in адаптера для цього профілю.
+- правило щодо дозволу оператора: якщо потрібен особистий дозвіл, його посилання та строк чинності прив'язуються до вибраного запису оператора;
+- точні ідентифікатори адаптера, апаратури й антени, а також окремий явний opt-in адаптера для цього профілю. Профіль загальної авторизації може прямо зазначати, що особистий документ оператора не потрібен; у такому разі запит не повинен містити посилання на особистий документ.
 
 Перевірка відхиляє неповні, прострочені, невідповідні або такі, що виходять за межі, дані. Вона перевіряє цілісність доказу й закриває шлях за замовчуванням, але **не встановлює юридичної застосовності джерела** і не замінює людську, операторську чи регуляторну перевірку. Апаратний адаптер і шлях RF-передавання цим не вмикаються. Loopback залишається без RF.
 
