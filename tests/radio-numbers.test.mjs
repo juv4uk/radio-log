@@ -25,6 +25,19 @@ test('порожнє й нечислове значення дають 0 мВт'
   assert.equal(contextWithPower('abc').txPowerMw, 0);
 });
 
+test('хвіст після числа, друга кома, експонента й шістнадцяткове — недійсні, а не число', () => {
+  assert.equal(contextWithPower('9abc').txPowerMw, 0);
+  assert.equal(contextWithPower('5 W').txPowerMw, 0);
+  assert.equal(contextWithPower('5,5,5').txPowerMw, 0);
+  assert.equal(contextWithPower('1e3').txPowerMw, 0);
+  assert.equal(contextWithPower('0x10').txPowerMw, 0);
+});
+
+test('переповнення в міліватах: скінченні вати не стають нескінченними мВт', () => {
+  assert.equal(contextWithPower('1' + '0'.repeat(306)).txPowerMw, 0);
+  assert.equal(contextWithPower('1' + '0'.repeat(305)).txPowerMw, 1e308);
+});
+
 import { parseAdif } from '../.test-build/src/lib/adif.js';
 
 const profile = {

@@ -32,15 +32,21 @@ export interface RadioRuleError {
  * Wandelt den ADIF-Wert in Watt in Milliwatt für die Regeln um.
  */
 export function qsoToRuleContext(qso: Qso): RadioRuleContext {
-  const watts = Number.parseFloat(qso.txPower.replace(',', '.'));
-  // Від'ємна потужність — недійсне значення: інакше правило «не більше ніж X мВт»
+  // Рядок мусить бути звичайним десятковим числом: parseFloat приймає «9abc» за 9,
+  // «1e3» за 1000, а «5,5,5» — за 5.5 (заміняється лише перша кома). Так само
+  // від'ємна потужність — недійсне значення: інакше правило «не більше ніж X мВт»
   // (QRPp/QRP) проходить на від'ємному числі. Недійсне — це 0 мВт, як і для порожнього.
-  const valid = Number.isFinite(watts) && watts >= 0;
+  const raw = qso.txPower.trim().replace(',', '.');
+  const watts = /^\d+(\.\d+)?$/.test(raw) ? Number(raw) : Number.NaN;
+  // Скінченність перевіряємо вже в міліватах: скінченні 1e306 Вт, помножені на 1000,
+  // дають Infinity, і правило «не більше ніж X мВт» тоді бачить нескінченну потужність.
+  const milliwatts = watts * 1000;
+  const valid = Number.isFinite(milliwatts) && milliwatts >= 0;
   return {
     call: qso.call,
     band: qso.band,
     mode: qso.mode,
-    txPowerMw: valid ? watts * 1000 : 0,
+    txPowerMw: valid ? milliwatts : 0,
     rstSent: qso.rstSent,
     rstReceived: qso.rstRcvd
   };
