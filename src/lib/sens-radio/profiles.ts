@@ -54,6 +54,8 @@ export interface SensRadioTxSelection {
   readonly dutyCyclePercent: number;
   readonly channelAccessRule: string;
   readonly stationIdentification: string | null;
+  readonly operatorAuthorizationReference: string | null;
+  readonly contentPolicy: string;
   readonly hardwareId: string;
   readonly antennaId: string;
 }
@@ -255,9 +257,13 @@ export function assertSensRadioTxAuthorization(
   requirePastOrPresentDate(evidence.sourceDate, 'source date', now);
   requirePastOrPresentDate(evidence.reviewedAt, 'reviewedAt', now);
   requireFutureDate(evidence.reviewValidUntil, 'reviewValidUntil', now);
-  requireFutureDate(evidence.operatorAuthorizationValidUntil, 'operatorAuthorizationValidUntil', now);
   if (evidence.reviewStatus !== 'human-reviewed') fail('evidence has not been human-reviewed');
-  if (evidence.operatorAuthorizationRequired !== true) fail('operator authorization is not explicitly required');
+  if (typeof evidence.operatorAuthorizationRequired !== 'boolean') {
+    fail('operator-authorization requirement must be explicitly classified');
+  }
+  if (evidence.operatorAuthorizationRequired) {
+    requireFutureDate(evidence.operatorAuthorizationValidUntil, 'operatorAuthorizationValidUntil', now);
+  }
 
   if (
     !evidence.frequencyRangeHz ||
@@ -350,9 +356,23 @@ export function assertSensRadioTxAuthorization(
     fail('selected channel-access rule is not explicitly allowed');
   }
 
+  if (selection.contentPolicy !== evidence.contentPolicy) {
+    fail('selected content policy does not match the reviewed evidence');
+  }
   if (encrypted && profile.encryptionPolicy === 'forbidden') {
     fail('encrypted payloads are forbidden by the profile');
   }
+  if (evidence.operatorAuthorizationRequired) {
+    if (
+      !hasText(selection.operatorAuthorizationReference) ||
+      selection.operatorAuthorizationReference !== evidence.operatorAuthorizationReference
+    ) {
+      fail('selected operator authorization does not match the reviewed evidence');
+    }
+  } else if (selection.operatorAuthorizationReference !== null) {
+    fail('unexpected operator authorization reference for this profile');
+  }
+
   if (
     adapter.explicitProfileOptIn !== true ||
     !hasText(adapter.adapterId) ||
