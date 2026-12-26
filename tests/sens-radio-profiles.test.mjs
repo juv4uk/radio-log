@@ -14,6 +14,7 @@ import { decodeSensRadioFrame } from '../.test-build/src/lib/sens-radio/frame.js
 const payload = '001000101101';
 
 function txAuthorizationFor(profile, overrides = {}) {
+  const operatorAuthorizationRequired = overrides.evidence?.operatorAuthorizationRequired ?? true;
   const now = Date.now();
   const past = new Date(now - 60_000).toISOString();
   const future = new Date(now + 30 * 24 * 60 * 60 * 1000).toISOString();
@@ -48,9 +49,9 @@ function txAuthorizationFor(profile, overrides = {}) {
     encryptionPolicy: profile.encryptionPolicy,
     contentPolicy: 'TEST-CONTENT-POLICY',
     stationIdentificationPolicy: profile.callsignPolicy,
-    operatorAuthorizationRequired: true,
-    operatorAuthorizationReference: 'TEST-OPERATOR-AUTHORIZATION',
-    operatorAuthorizationValidUntil: future,
+    operatorAuthorizationRequired,
+    operatorAuthorizationReference: operatorAuthorizationRequired ? 'TEST-OPERATOR-AUTHORIZATION' : null,
+    operatorAuthorizationValidUntil: operatorAuthorizationRequired ? future : null,
     adapterId: 'test-adapter',
     hardwareId,
     hardwareAssumptions: 'No RF hardware is connected in this test.',
@@ -71,7 +72,7 @@ function txAuthorizationFor(profile, overrides = {}) {
     dutyCyclePercent: 0.5,
     channelAccessRule: 'TEST-DUTY-CYCLE',
     stationIdentification: profile.callsignPolicy === 'required' ? 'TEST-CALLSIGN' : null,
-    operatorAuthorizationReference: 'TEST-OPERATOR-AUTHORIZATION',
+    operatorAuthorizationReference: operatorAuthorizationRequired ? 'TEST-OPERATOR-AUTHORIZATION' : null,
     contentPolicy: 'TEST-CONTENT-POLICY',
     hardwareId,
     antennaId
@@ -362,6 +363,29 @@ test('operator authorization is tied to the selected document only when required
       selection: { operatorAuthorizationReference: 'PERSONAL-DOCUMENT-NOT-REQUIRED' }
     })),
     /unexpected operator authorization reference/
+  );
+
+  assert.throws(
+    () => assertSensRadioProfilePolicy(profile, false, txAuthorizationFor(profile, {
+      evidence: {
+        operatorAuthorizationRequired: false,
+        operatorAuthorizationReference: 'STALE-PERSONAL-DOCUMENT'
+      },
+      selection: { operatorAuthorizationReference: null }
+    })),
+    /personal operator authorization evidence must be null/
+  );
+
+  assert.throws(
+    () => assertSensRadioProfilePolicy(profile, false, txAuthorizationFor(profile, {
+      evidence: {
+        operatorAuthorizationRequired: true,
+        operatorAuthorizationReference: null,
+        operatorAuthorizationValidUntil: null
+      },
+      selection: { operatorAuthorizationReference: null }
+    })),
+    /operator authorization reference is missing/
   );
 });
 
