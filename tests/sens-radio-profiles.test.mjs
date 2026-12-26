@@ -71,6 +71,8 @@ function txAuthorizationFor(profile, overrides = {}) {
     dutyCyclePercent: 0.5,
     channelAccessRule: 'TEST-DUTY-CYCLE',
     stationIdentification: profile.callsignPolicy === 'required' ? 'TEST-CALLSIGN' : null,
+    operatorAuthorizationReference: 'TEST-OPERATOR-AUTHORIZATION',
+    contentPolicy: 'TEST-CONTENT-POLICY',
     hardwareId,
     antennaId
   };
@@ -333,4 +335,46 @@ test('lab loopback may exercise encrypted higher-layer payloads without RF', () 
   const radio = new SensRadioLoopbackTransport(LAB_LOOPBACK_PROFILE);
   const raw = radio.send({ bits: payload, encrypted: true });
   assert.equal(decodeSensRadioFrame(raw).bits, payload);
+});
+
+test('operator authorization is tied to the selected document only when required', () => {
+  const profile = {
+    ...UA_SRD_433_SIM_PROFILE,
+    txEnabled: true,
+    status: 'operator-validated'
+  };
+
+  assert.throws(
+    () => assertSensRadioProfilePolicy(profile, false, txAuthorizationFor(profile, {
+      selection: { operatorAuthorizationReference: 'OTHER-OPERATOR-DOCUMENT' }
+    })),
+    /selected operator authorization does not match/
+  );
+
+  assert.doesNotThrow(() => assertSensRadioProfilePolicy(profile, false, txAuthorizationFor(profile, {
+    evidence: { operatorAuthorizationRequired: false },
+    selection: { operatorAuthorizationReference: null }
+  })));
+
+  assert.throws(
+    () => assertSensRadioProfilePolicy(profile, false, txAuthorizationFor(profile, {
+      evidence: { operatorAuthorizationRequired: false },
+      selection: { operatorAuthorizationReference: 'PERSONAL-DOCUMENT-NOT-REQUIRED' }
+    })),
+    /unexpected operator authorization reference/
+  );
+});
+
+test('selected content policy must match the reviewed content boundary', () => {
+  const profile = {
+    ...UA_SRD_433_SIM_PROFILE,
+    txEnabled: true,
+    status: 'operator-validated'
+  };
+  assert.throws(
+    () => assertSensRadioProfilePolicy(profile, false, txAuthorizationFor(profile, {
+      selection: { contentPolicy: 'UNREVIEWED-CONTENT' }
+    })),
+    /selected content policy does not match/
+  );
 });
