@@ -66,6 +66,22 @@ The public SENS-RADIO frame itself does not encrypt content.
 
 QSO Connect AES-GCM remains a separate application layer. It must not be silently reused on an amateur profile.
 
+### TX authorization gate
+
+Every shipped profile remains `txEnabled=false`. A future hardware adapter must not treat that boolean, or `status = operator-validated`, as sufficient authority.
+
+For a profile with TX enabled, `assertSensRadioProfilePolicy()` requires all of the following:
+
+- a human-reviewed evidence record pinned to an authoritative source, revision/date and SHA-256;
+- the exact profile and regulatory class, jurisdiction and radio service;
+- a validated frequency range and the selected center frequency;
+- allowed emission/modulation, selected and maximum bandwidth, conducted/EIRP/ERP caps, duty-cycle and channel-access conditions;
+- encryption/content and station-identification policies;
+- an operator-authorization reference and validity period;
+- the exact adapter, hardware and antenna assumptions, plus an explicit per-profile adapter opt-in.
+
+The guard rejects missing, expired, mismatched or out-of-limit evidence. It checks consistency and fail-closed conditions; it does **not** decide whether a source is legally applicable or replace human/operator/regulator review. No hardware adapter or RF transmit path is enabled by this gate. Loopback remains no-RF.
+
 ### Provenance
 
 Loopback receive evidence records profile ID, configured center frequency, timestamp, raw frame bytes, encryption-policy fact and decoded frame. Acquisition facts remain outside SENS identity, matching radio-log #8.
@@ -95,6 +111,22 @@ The evidence contract keeps the two epistemic layers explicit:
 Частота не входить у frame. Тому однаковий SENS payload через профілі 433.920 і 868.300 МГц повинен давати байт-в-байт однаковий кадр. Усі теперішні RF-профілі мають `txEnabled=false`: це лабораторні/кандидатні описи, а не дозвіл на випромінювання.
 
 Для `ua-amateur-open` зашифрований payload відкидається політикою. Candidate SRD-профілі також не дозволяють encrypted mode, доки профіль окремо не пройшов правову/операторську валідацію. AES-GCM QSO Connect лишається окремим верхнім шаром.
+
+### Fail-closed дозвіл на TX
+
+Усі наявні профілі залишаються з `txEnabled=false`. Для майбутнього апаратного адаптера самого прапорця або статусу `operator-validated` недостатньо.
+
+Коли профіль має `txEnabled=true`, `assertSensRadioProfilePolicy()` вимагає одночасно:
+
+- запис людської перевірки з точним першоджерелом, редакцією/датою та SHA-256;
+- прив'язку до точного профілю, класу радіослужби та юрисдикції;
+- перевірений діапазон і вибрану центральну частоту;
+- дозволені тип випромінювання й модуляцію, вибрану та граничну смугу, межі conducted/EIRP/ERP, робочий цикл і правило доступу до каналу;
+- політику шифрування/вмісту та ідентифікації станції;
+- посилання й строк чинності дозволу оператора;
+- точні ідентифікатори адаптера, апаратури й антени, а також окремий явний opt-in адаптера для цього профілю.
+
+Перевірка відхиляє неповні, прострочені, невідповідні або такі, що виходять за межі, дані. Вона перевіряє цілісність доказу й закриває шлях за замовчуванням, але **не встановлює юридичної застосовності джерела** і не замінює людську, операторську чи регуляторну перевірку. Апаратний адаптер і шлях RF-передавання цим не вмикаються. Loopback залишається без RF.
 
 Receive evidence зберігає профіль, частоту, час, сирий кадр і декодований frame окремо від SENS-семантики.
 
