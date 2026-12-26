@@ -220,7 +220,7 @@ Das Projekt freut sich über Mitwirkende und Mentoren, besonders bei signierten 
 
 I am **Waldemar**, a radio amateur and the creator of Signal & Radio Log. I am building the tool I want to use myself: simple enough for a beginner, practical in the field, respectful of personal data, and open to experimentation.
 
-GitHub: **[@juv4uk](https://github.com/juv4uk)**
+**Project author · AHAPXICT:** [@juv4uk](https://github.com/juv4uk)
 
 ## Development
 
