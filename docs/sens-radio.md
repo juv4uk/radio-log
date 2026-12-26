@@ -80,7 +80,7 @@ For a profile with TX enabled, `assertSensRadioProfilePolicy()` requires all of 
 - an operator-authorization rule: if a personal authorization is required, its reference and validity period are tied to the selected operator record;
 - the exact adapter, hardware and antenna assumptions, plus an explicit per-profile adapter opt-in. A general-authorization profile may explicitly state that no personal operator document is required; the selected request must then carry no personal-document reference.
 
-The guard rejects missing, expired, mismatched or out-of-limit evidence. It checks consistency and fail-closed conditions; it does **not** decide whether a source is legally applicable or replace human/operator/regulator review. No hardware adapter or RF transmit path is enabled by this gate. Loopback remains no-RF.
+The guard rejects missing, expired, mismatched or out-of-limit evidence. It checks consistency and fail-closed conditions; it does **not** decide whether a source is legally applicable or replace human/operator/regulator review. In particular, it checks the SHA-256 field's syntax but does not fetch the source, recompute its digest or authenticate the reviewer or adapter identity/opt-in. The values in the selection are reviewed/configured limits, not physical RF measurements; a future adapter must enforce and verify them at the hardware boundary. No hardware adapter or RF transmit path is enabled by this gate. Loopback remains no-RF.
 
 ### Provenance
 
@@ -126,7 +126,7 @@ The evidence contract keeps the two epistemic layers explicit:
 - правило щодо дозволу оператора: якщо потрібен особистий дозвіл, його посилання та строк чинності прив'язуються до вибраного запису оператора;
 - точні ідентифікатори адаптера, апаратури й антени, а також окремий явний opt-in адаптера для цього профілю. Профіль загальної авторизації може прямо зазначати, що особистий документ оператора не потрібен; у такому разі запит не повинен містити посилання на особистий документ.
 
-Перевірка відхиляє неповні, прострочені, невідповідні або такі, що виходять за межі, дані. Вона перевіряє цілісність доказу й закриває шлях за замовчуванням, але **не встановлює юридичної застосовності джерела** і не замінює людську, операторську чи регуляторну перевірку. Апаратний адаптер і шлях RF-передавання цим не вмикаються. Loopback залишається без RF.
+Перевірка відхиляє неповні, прострочені, невідповідні або такі, що виходять за межі, дані. Вона перевіряє цілісність запису та закриває шлях за замовчуванням, але **не встановлює юридичної застосовності джерела** й не замінює людську, операторську або регуляторну перевірку. Зокрема, код перевіряє лише формат поля SHA-256: він не завантажує джерело, не перераховує його хеш і не автентифікує особу рецензента чи ідентичність/згоду адаптера. Числа у виборі — це налаштовані/перевірені межі, а не фізичні вимірювання RF-виходу; майбутній адаптер мусить сам забезпечити й перевірити їх на апаратній межі. Апаратний адаптер і шлях RF-передавання цим не вмикаються. Loopback залишається без RF.
 
 Receive evidence зберігає профіль, частоту, час, сирий кадр і декодований frame окремо від SENS-семантики.
 
