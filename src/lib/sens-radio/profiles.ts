@@ -4,6 +4,76 @@ export type SensRadioRegulatoryClass = 'lab' | 'srd-candidate' | 'amateur';
 export type SensRadioEncryptionPolicy = 'allowed' | 'forbidden' | 'requires-legal-validation';
 export type SensRadioCallsignPolicy = 'none' | 'required';
 
+export interface SensRadioTxEvidence {
+  readonly profileId: string;
+  readonly jurisdiction: string;
+  readonly radioService: string;
+  readonly regulatoryClass: SensRadioRegulatoryClass;
+  readonly authoritativeSource: string;
+  readonly sourceRevision: string;
+  readonly sourceDate: string;
+  readonly sourceSha256: string;
+  readonly frequencyRangeHz: {
+    readonly minimum: number;
+    readonly maximum: number;
+  };
+  readonly selectedCenterFrequencyHz: number;
+  readonly allowedEmissions: readonly string[];
+  readonly allowedModulations: readonly string[];
+  readonly selectedBandwidthHz: number;
+  readonly maximumBandwidthHz: number;
+  readonly maximumConductedPowerMw: number;
+  readonly maximumEirpMw: number;
+  readonly maximumErpMw: number;
+  readonly maximumDutyCyclePercent: number;
+  readonly allowedChannelAccessRules: readonly string[];
+  readonly encryptionPolicy: SensRadioEncryptionPolicy;
+  readonly contentPolicy: string;
+  readonly stationIdentificationPolicy: SensRadioCallsignPolicy;
+  readonly operatorAuthorizationRequired: boolean;
+  readonly operatorAuthorizationReference: string;
+  readonly operatorAuthorizationValidUntil: string;
+  readonly adapterId: string;
+  readonly hardwareId: string;
+  readonly hardwareAssumptions: string;
+  readonly antennaId: string;
+  readonly antennaAssumptions: string;
+  readonly reviewedAt: string;
+  readonly reviewValidUntil: string;
+  readonly reviewStatus: 'human-reviewed' | 'pending' | 'rejected';
+}
+
+export interface SensRadioTxSelection {
+  readonly centerFrequencyHz: number;
+  readonly emission: string;
+  readonly modulation: string;
+  readonly bandwidthHz: number;
+  readonly conductedPowerMw: number;
+  readonly eirpMw: number;
+  readonly erpMw: number;
+  readonly dutyCyclePercent: number;
+  readonly channelAccessRule: string;
+  readonly stationIdentification: string | null;
+  readonly hardwareId: string;
+  readonly antennaId: string;
+}
+
+export interface SensRadioAdapterTxOptIn {
+  readonly adapterId: string;
+  readonly profileId: string;
+  readonly hardwareId: string;
+  readonly antennaId: string;
+  readonly explicitProfileOptIn: boolean;
+  readonly optInReference: string;
+  readonly optedInAt: string;
+}
+
+export interface SensRadioTxAuthorizationContext {
+  readonly evidence: SensRadioTxEvidence;
+  readonly selection: SensRadioTxSelection;
+  readonly adapter: SensRadioAdapterTxOptIn;
+}
+
 export interface SensRadioProfile {
   readonly id: string;
   readonly regulatoryClass: SensRadioRegulatoryClass;
@@ -112,7 +182,209 @@ export const UA_AMATEUR_OPEN_PROFILE: SensRadioProfile = {
   status: 'candidate'
 };
 
-export function assertSensRadioProfilePolicy(profile: SensRadioProfile, encrypted: boolean): void {
+function hasText(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function finiteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function requirePastOrPresentDate(value: unknown, label: string, now: number): void {
+  if (!hasText(value)) throw new Error(`TX evidence ${label} is required`);
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp) || timestamp > now) {
+    throw new Error(`TX evidence ${label} must be a valid date no later than now`);
+  }
+}
+
+function requireFutureDate(value: unknown, label: string, now: number): void {
+  if (!hasText(value)) throw new Error(`TX evidence ${label} is required`);
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp) || timestamp <= now) {
+    throw new Error(`TX evidence ${label} must be a valid future date`);
+  }
+}
+
+/**
+ * This is a structural, fail-closed gate, not a legal determination.
+ * It checks that current human-reviewed evidence and an explicit adapter
+ * opt-in match the exact profile and selected operating parameters.
+ */
+export function assertSensRadioTxAuthorization(
+  profile: SensRadioProfile,
+  encrypted: boolean,
+  authorization: SensRadioTxAuthorizationContext
+): void {
+  const fail = (reason: string): never => {
+    throw new Error(`profile ${profile.id} TX authorization rejected: ${reason}`);
+  };
+  const now = Date.now();
+  const evidence = authorization?.evidence;
+  const selection = authorization?.selection;
+  const adapter = authorization?.adapter;
+
+  if (!profile.txEnabled) fail('profile TX is disabled');
+  if (profile.status !== 'operator-validated') fail('profile is not operator-validated');
+  if (!evidence || !selection || !adapter) fail('evidence, selection and adapter opt-in are required');
+
+  if (evidence.profileId !== profile.id) fail('evidence belongs to a different profile');
+  if (evidence.regulatoryClass !== profile.regulatoryClass) fail('regulatory class does not match the profile');
+  if (evidence.encryptionPolicy !== profile.encryptionPolicy) fail('encryption policy does not match the profile');
+  if (evidence.stationIdentificationPolicy !== profile.callsignPolicy) {
+    fail('station-identification policy does not match the profile');
+  }
+
+  for (const [value, label] of [
+    [evidence.jurisdiction, 'jurisdiction'],
+    [evidence.radioService, 'radio service'],
+    [evidence.authoritativeSource, 'authoritative source'],
+    [evidence.sourceRevision, 'source revision'],
+    [evidence.contentPolicy, 'content policy'],
+    [evidence.operatorAuthorizationReference, 'operator authorization reference'],
+    [evidence.adapterId, 'adapter ID'],
+    [evidence.hardwareId, 'hardware ID'],
+    [evidence.hardwareAssumptions, 'hardware assumptions'],
+    [evidence.antennaId, 'antenna ID'],
+    [evidence.antennaAssumptions, 'antenna assumptions']
+  ] as const) {
+    if (!hasText(value)) fail(`${label} is missing`);
+  }
+
+  if (!/^[a-f0-9]{64}$/i.test(evidence.sourceSha256)) fail('source SHA-256 is missing or invalid');
+  requirePastOrPresentDate(evidence.sourceDate, 'source date', now);
+  requirePastOrPresentDate(evidence.reviewedAt, 'reviewedAt', now);
+  requireFutureDate(evidence.reviewValidUntil, 'reviewValidUntil', now);
+  requireFutureDate(evidence.operatorAuthorizationValidUntil, 'operatorAuthorizationValidUntil', now);
+  if (evidence.reviewStatus !== 'human-reviewed') fail('evidence has not been human-reviewed');
+  if (evidence.operatorAuthorizationRequired !== true) fail('operator authorization is not explicitly required');
+
+  if (
+    !evidence.frequencyRangeHz ||
+    !finiteNumber(evidence.frequencyRangeHz.minimum) ||
+    !finiteNumber(evidence.frequencyRangeHz.maximum) ||
+    evidence.frequencyRangeHz.minimum <= 0 ||
+    evidence.frequencyRangeHz.maximum < evidence.frequencyRangeHz.minimum
+  ) {
+    fail('validated frequency range is missing or invalid');
+  }
+  if (
+    !finiteNumber(evidence.selectedCenterFrequencyHz) ||
+    evidence.selectedCenterFrequencyHz < evidence.frequencyRangeHz.minimum ||
+    evidence.selectedCenterFrequencyHz > evidence.frequencyRangeHz.maximum
+  ) {
+    fail('selected center frequency is outside the validated range');
+  }
+  if (
+    !finiteNumber(selection.centerFrequencyHz) ||
+    selection.centerFrequencyHz !== evidence.selectedCenterFrequencyHz
+  ) {
+    fail('selected center frequency does not match the reviewed evidence');
+  }
+  if (
+    profile.centerFrequencyHz !== null &&
+    selection.centerFrequencyHz !== profile.centerFrequencyHz
+  ) {
+    fail('selected center frequency does not match the profile');
+  }
+
+  if (
+    !Array.isArray(evidence.allowedEmissions) ||
+    evidence.allowedEmissions.length === 0 ||
+    !hasText(selection.emission) ||
+    !evidence.allowedEmissions.includes(selection.emission)
+  ) {
+    fail('selected emission is not explicitly allowed');
+  }
+  if (
+    !Array.isArray(evidence.allowedModulations) ||
+    evidence.allowedModulations.length === 0 ||
+    !hasText(selection.modulation) ||
+    !evidence.allowedModulations.includes(selection.modulation) ||
+    selection.modulation !== profile.modulation
+  ) {
+    fail('selected modulation is not explicitly allowed for this profile');
+  }
+  if (
+    !finiteNumber(evidence.selectedBandwidthHz) ||
+    !finiteNumber(evidence.maximumBandwidthHz) ||
+    evidence.selectedBandwidthHz <= 0 ||
+    evidence.maximumBandwidthHz <= 0 ||
+    evidence.selectedBandwidthHz > evidence.maximumBandwidthHz ||
+    !finiteNumber(selection.bandwidthHz) ||
+    selection.bandwidthHz !== evidence.selectedBandwidthHz
+  ) {
+    fail('selected bandwidth is missing, mismatched or exceeds the validated maximum');
+  }
+  if (profile.bandwidthHz !== null && selection.bandwidthHz !== profile.bandwidthHz) {
+    fail('selected bandwidth does not match the profile');
+  }
+
+  const powerLimits = [
+    [selection.conductedPowerMw, evidence.maximumConductedPowerMw, 'conducted power'],
+    [selection.eirpMw, evidence.maximumEirpMw, 'EIRP'],
+    [selection.erpMw, evidence.maximumErpMw, 'ERP']
+  ] as const;
+  for (const [selected, maximum, label] of powerLimits) {
+    if (!finiteNumber(maximum) || maximum <= 0 || !finiteNumber(selected) || selected <= 0 || selected > maximum) {
+      fail(`${label} is missing, invalid or exceeds the reviewed limit`);
+    }
+  }
+
+  if (
+    !finiteNumber(evidence.maximumDutyCyclePercent) ||
+    evidence.maximumDutyCyclePercent < 0 ||
+    evidence.maximumDutyCyclePercent > 100 ||
+    !finiteNumber(selection.dutyCyclePercent) ||
+    selection.dutyCyclePercent < 0 ||
+    selection.dutyCyclePercent > evidence.maximumDutyCyclePercent
+  ) {
+    fail('duty cycle is missing, invalid or exceeds the reviewed limit');
+  }
+  if (
+    !Array.isArray(evidence.allowedChannelAccessRules) ||
+    evidence.allowedChannelAccessRules.length === 0 ||
+    !hasText(selection.channelAccessRule) ||
+    !evidence.allowedChannelAccessRules.includes(selection.channelAccessRule)
+  ) {
+    fail('selected channel-access rule is not explicitly allowed');
+  }
+
+  if (encrypted && profile.encryptionPolicy === 'forbidden') {
+    fail('encrypted payloads are forbidden by the profile');
+  }
+  if (
+    adapter.explicitProfileOptIn !== true ||
+    !hasText(adapter.adapterId) ||
+    !hasText(adapter.optInReference) ||
+    adapter.profileId !== profile.id ||
+    adapter.adapterId !== evidence.adapterId ||
+    adapter.hardwareId !== evidence.hardwareId ||
+    adapter.antennaId !== evidence.antennaId ||
+    selection.hardwareId !== evidence.hardwareId ||
+    selection.antennaId !== evidence.antennaId
+  ) {
+    fail('hardware adapter has not explicitly opted into this exact profile and configuration');
+  }
+  requirePastOrPresentDate(adapter.optedInAt, 'adapter opt-in date', now);
+
+  if (
+    profile.callsignPolicy === 'required' &&
+    !hasText(selection.stationIdentification)
+  ) {
+    fail('station identification is required by the profile');
+  }
+}
+
+/**
+ * Policy check for the no-RF loopback path and future TX adapters.
+ * A true txEnabled flag alone is never authorization to transmit.
+ */
+export function assertSensRadioProfilePolicy(
+  profile: SensRadioProfile,
+  encrypted: boolean,
+  txAuthorization?: SensRadioTxAuthorizationContext
+): void {
   if (encrypted && profile.encryptionPolicy === 'forbidden') {
     throw new Error(`profile ${profile.id} forbids encrypted payloads`);
   }
@@ -123,8 +395,15 @@ export function assertSensRadioProfilePolicy(profile: SensRadioProfile, encrypte
   ) {
     throw new Error(`profile ${profile.id} requires legal validation before encrypted transport`);
   }
-  if (profile.txEnabled && profile.status !== 'operator-validated') {
-    throw new Error(`profile ${profile.id} cannot transmit before operator validation`);
+  if (profile.txEnabled) {
+    if (!txAuthorization) {
+      throw new Error(
+        `profile ${profile.id} requires current TX evidence and explicit hardware adapter opt-in`
+      );
+    }
+    assertSensRadioTxAuthorization(profile, encrypted, txAuthorization);
+  } else if (txAuthorization) {
+    throw new Error(`profile ${profile.id} has TX disabled; TX authorization cannot be attached`);
   }
 }
 
