@@ -31,8 +31,8 @@ export interface SensRadioTxEvidence {
   readonly contentPolicy: string;
   readonly stationIdentificationPolicy: SensRadioCallsignPolicy;
   readonly operatorAuthorizationRequired: boolean;
-  readonly operatorAuthorizationReference: string;
-  readonly operatorAuthorizationValidUntil: string;
+  readonly operatorAuthorizationReference: string | null;
+  readonly operatorAuthorizationValidUntil: string | null;
   readonly adapterId: string;
   readonly hardwareId: string;
   readonly hardwareAssumptions: string;
@@ -243,7 +243,6 @@ export function assertSensRadioTxAuthorization(
     [evidence.authoritativeSource, 'authoritative source'],
     [evidence.sourceRevision, 'source revision'],
     [evidence.contentPolicy, 'content policy'],
-    [evidence.operatorAuthorizationReference, 'operator authorization reference'],
     [evidence.adapterId, 'adapter ID'],
     [evidence.hardwareId, 'hardware ID'],
     [evidence.hardwareAssumptions, 'hardware assumptions'],
@@ -262,7 +261,15 @@ export function assertSensRadioTxAuthorization(
     fail('operator-authorization requirement must be explicitly classified');
   }
   if (evidence.operatorAuthorizationRequired) {
+    if (!hasText(evidence.operatorAuthorizationReference)) {
+      fail('operator authorization reference is missing');
+    }
     requireFutureDate(evidence.operatorAuthorizationValidUntil, 'operatorAuthorizationValidUntil', now);
+  } else if (
+    evidence.operatorAuthorizationReference !== null ||
+    evidence.operatorAuthorizationValidUntil !== null
+  ) {
+    fail('personal operator authorization evidence must be null when not required');
   }
 
   if (
